@@ -22,12 +22,12 @@ export default async function Dashboard() {
     supabase.from("organizations").select("name, base_currency").eq("id", orgId).maybeSingle(),
     supabase.from("customers").select("id", { count: "exact", head: true }).eq("organization_id", orgId),
     supabase.from("orders").select("id, gross_amount, discount_amount, order_currency, order_status", { count: "exact" }).eq("organization_id", orgId),
-    supabase.from("payment_transactions").select("amount").eq("organization_id", orgId).eq("transaction_status", "settled").eq("transaction_type", "payment"),
+    supabase.from("payment_transactions").select("amount,currency").eq("organization_id", orgId).eq("transaction_status", "settled").eq("transaction_type", "payment"),
     supabase.from("orders").select("id, order_number, order_status, gross_amount, order_currency, ordered_at, customers(display_name)").eq("organization_id", orgId).order("ordered_at", { ascending: false }).limit(6)
   ]);
 
   const orderRows = orders.data || [];
-  const revenue = (payments.data || []).reduce((sum, item) => sum + Number(item.amount || 0), 0);
+  const revenue = (payments.data || []).filter(item => item.currency?.trim() === (organization?.base_currency?.trim() || "USD")).reduce((sum, item) => sum + Number(item.amount || 0), 0);
   const pending = orderRows.filter((item) => item.order_status === "pending").length;
   const currency = organization?.base_currency?.trim() || "USD";
 
