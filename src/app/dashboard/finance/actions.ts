@@ -11,6 +11,5 @@ export async function createPayment(formData:FormData){
  if(!["pending","settled"].includes(status))throw new Error("交易状态无效。");
  const {data:transactionId,error}=await supabase.rpc("record_payment_transaction",{p_organization_id:m.organization_id,p_order_id:orderId,p_transaction_type:transactionType,p_payment_method:method,p_payment_method_custom:customMethod||null,p_amount:amount,p_fee_amount:fee,p_currency:currency,p_transaction_status:status});
  if(error||!transactionId)throw new Error("登记交易失败："+(error?.message||"未知错误"));
- await supabase.from("audit_logs").insert({organization_id:m.organization_id,actor_user_id:user.id,action:"payment.recorded",table_name:"payment_transactions",record_id:transactionId,details:{order_id:orderId,transaction_id:transactionId,transaction_type:transactionType,amount,currency,status}});
  revalidatePath("/dashboard");revalidatePath("/dashboard/finance");redirect("/dashboard/finance");
 }
