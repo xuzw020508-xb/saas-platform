@@ -13,6 +13,7 @@ export async function createCustomer(formData: FormData) {
   if (!display_name) throw new Error("客户名称不能为空");
   const { error } = await supabase.from("customers").insert({
     organization_id: membership.organization_id,
+    customer_code: "CUS-" + crypto.randomUUID().slice(0, 8).toUpperCase(),
     display_name,
     email: String(formData.get("email") || "").trim() || null,
     phone: String(formData.get("phone") || "").trim() || null,
