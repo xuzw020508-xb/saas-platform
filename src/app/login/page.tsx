@@ -1,0 +1,9 @@
+"use client";
+import Link from "next/link";
+import { FormEvent, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+export default function Login() {
+ const [email,setEmail]=useState(""); const [password,setPassword]=useState(""); const [message,setMessage]=useState(""); const [busy,setBusy]=useState(false);
+ async function submit(e:FormEvent){e.preventDefault();setBusy(true);setMessage("");try{const {error}=await createClient().auth.signInWithPassword({email,password});if(error)throw error;window.location.href="/dashboard";}catch(err){setMessage(err instanceof Error?err.message:"登录失败，请检查配置。");}finally{setBusy(false);}}
+ return <><header className="topbar"><Link className="brand" href="/"><span className="brandmark">N</span> northstar</Link><Link href="/signup">创建账户 →</Link></header><main className="auth-wrap"><form className="auth-card" onSubmit={submit}><div className="eyebrow">WELCOME BACK</div><h1>登录工作空间</h1><p style={{color:"#738078"}}>继续管理你的业务与团队。</p><div className="field"><label>邮箱</label><input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></div><div className="field"><label>密码</label><input type="password" required minLength={6} value={password} onChange={e=>setPassword(e.target.value)} placeholder="输入密码"/></div>{message&&<div className="notice">{message}</div>}<button className="btn" style={{width:"100%"}} disabled={busy}>{busy?"登录中…":"登录"}</button><p style={{fontSize:13,color:"#738078",marginTop:22}}>还没有账户？ <Link style={{color:"#176b4b"}} href="/signup">立即注册</Link></p></form></main></>;
+}
