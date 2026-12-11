@@ -1,0 +1,8 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { LayoutDashboard, FolderKanban, Users, Settings, LogOut } from "lucide-react";
+export default async function Dashboard() {
+ const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");
+ return <><header className="topbar"><Link className="brand" href="/"><span className="brandmark">N</span> northstar</Link><form action="/auth/signout" method="post"><button className="btn secondary"><LogOut size={15}/>退出登录</button></form></header><main className="dashboard"><div className="dashhead"><div><div className="eyebrow">YOUR WORKSPACE</div><h1>你好，{user.user_metadata?.full_name||user.email}</h1><p style={{color:"#738078"}}>欢迎回来。这里是你的业务控制中心。</p></div></div><div className="notice">工作空间基础框架已就绪。连接 Supabase 并执行数据库初始化 SQL 后，即可启用持久化业务数据。</div><div className="dashgrid"><article className="dashcard"><LayoutDashboard color="#176b4b"/><h3>总览</h3><p>查看工作空间状态与关键运营信息。</p></article><article className="dashcard"><FolderKanban color="#176b4b"/><h3>项目管理</h3><p>项目管理模块预留，下一阶段接入数据库与完整 CRUD。</p></article><article className="dashcard"><Users color="#176b4b"/><h3>团队成员</h3><p>团队与成员权限模块预留，后续完善邀请和角色管理。</p></article><article className="dashcard"><Settings color="#176b4b"/><h3>账户设置</h3><p>账户身份由 Supabase Auth 管理。</p></article></div></main></>;
+}
