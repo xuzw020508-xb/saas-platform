@@ -11,5 +11,6 @@ export async function createOrder(formData:FormData){
  const orderNumber="ORD-"+new Date().toISOString().slice(0,10).replaceAll("-","")+"-"+crypto.randomUUID().slice(0,6).toUpperCase();
  const {error}=await supabase.from("orders").insert({organization_id:m.organization_id,order_number:orderNumber,customer_id:customerId,gross_amount:amount,discount_amount:discount,order_currency:currency,order_status:"pending",notes:String(formData.get("notes")||"").trim()||null,created_by:user.id,sales_owner:user.id});
  if(error)throw new Error("创建订单失败："+error.message);
+ await supabase.from("audit_logs").insert({organization_id:m.organization_id,actor_user_id:user.id,action:"order.created",table_name:"orders",record_id:orderNumber,details:{order_number:orderNumber,amount,currency}});
  revalidatePath("/dashboard");revalidatePath("/dashboard/orders");redirect("/dashboard/orders");
 }
