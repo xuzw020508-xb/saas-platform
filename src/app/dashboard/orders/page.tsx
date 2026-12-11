@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { createOrder } from "./actions";\nimport { updateOrderStatus } from "./status-actions";
+import { createOrder } from "./actions";
+import { updateOrderStatus } from "./status-actions";
 import { ShoppingCart } from "lucide-react";
 const money=(v:number,c="USD")=>new Intl.NumberFormat("en-US",{style:"currency",currency:c,maximumFractionDigits:0}).format(v||0);
 export default async function OrdersPage(){
