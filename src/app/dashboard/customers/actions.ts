@@ -7,7 +7,7 @@ export async function createCustomer(formData: FormData) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  const { data: membership } = await supabase.from("organization_members").select("organization_id").eq("user_id", user.id).eq("is_active", true).limit(1).maybeSingle();
+  const { data: membership } = await supabase.from("organization_members").select("organization_id,role").eq("user_id", user.id).eq("is_active", true).limit(1).maybeSingle();
   if (!membership) redirect("/dashboard");
   const display_name = String(formData.get("display_name") || "").trim();
   if (!display_name) throw new Error("客户名称不能为空");
@@ -20,6 +20,7 @@ export async function createCustomer(formData: FormData) {
     country_region: String(formData.get("country_region") || "").trim() || null,
     first_source: String(formData.get("first_source") || "").trim() || null,
     customer_status: "lead",
+    assigned_to: membership.role === "sales" ? user.id : null,
     created_by: user.id
   });
   if (error) throw new Error("保存客户失败：" + error.message);
