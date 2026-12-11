@@ -10,8 +10,19 @@ export default async function Dashboard() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const { data: membership } = await supabase.from("organization_members")
+  const membershipResult = await supabase.from("organization_members")
     .select("organization_id, role").eq("user_id", user.id).eq("is_active", true).limit(1).maybeSingle();
+  let membership = membershipResult.data;
+
+  // New authenticated users get a private owner workspace after email verification/sign-in.
+  if (!membership) {
+    const { data: workspaceId, error: workspaceError } = await supabase.rpc("ensure_user_workspace");
+    if (!workspaceError && workspaceId) {
+      const { data: createdMembership } = await supabase.from("organization_members")
+        .select("organization_id, role").eq("user_id", user.id).eq("is_active", true).limit(1).maybeSingle();
+      membership = createdMembership;
+    }
+  }
 
   if (!membership) {
     return <main className="dashboard"><header className="topbar"><Link className="brand" href="/"><span className="brandmark">N</span> northstar</Link><form action="/auth/signout" method="post"><button className="btn secondary">退出登录</button></form></header><section className="empty-state"><Building2 size={34}/><h1>欢迎加入 Northstar</h1><p>当前账户还没有加入企业工作空间。请联系组织管理员邀请你，或稍后完成企业初始化。</p><p className="muted">登录账户：{user.email}</p></section></main>;
