@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";\nimport { createPayment } from "./actions";
+import { createClient } from "@/lib/supabase/server";
+import { createPayment } from "./actions";
 import { Wallet } from "lucide-react";
 const money=(v:number,c="USD")=>new Intl.NumberFormat("en-US",{style:"currency",currency:c,maximumFractionDigits:2}).format(v||0);
 export default async function FinancePage(){
