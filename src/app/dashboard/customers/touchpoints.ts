@@ -9,5 +9,6 @@ export async function createTouchpoint(formData:FormData){
  const {data:c}=await supabase.from("customers").select("id").eq("id",customerId).eq("organization_id",m.organization_id).maybeSingle();if(!c)throw new Error("客户不存在或不属于当前组织。");
  const next=String(formData.get("next_follow_up_at")||"");
  const {error}=await supabase.from("customer_touchpoints").insert({organization_id:m.organization_id,customer_id:customerId,channel:String(formData.get("channel")||"other"),touch_type:"follow_up",summary,next_follow_up_at:next?new Date(next).toISOString():null,created_by:user.id});
- if(error)throw new Error("保存跟进失败："+error.message);revalidatePath("/dashboard/customers");redirect("/dashboard/customers");
+ if(error)throw new Error("保存跟进失败："+error.message);
+ await supabase.from("audit_logs").insert({organization_id:m.organization_id,actor_user_id:user.id,action:"customer.follow_up_created",table_name:"customer_touchpoints",record_id:customerId,details:{channel:String(formData.get("channel")||"other")}});revalidatePath("/dashboard/customers");redirect("/dashboard/customers");
 }
