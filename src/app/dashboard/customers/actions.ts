@@ -23,6 +23,7 @@ export async function createCustomer(formData: FormData) {
     created_by: user.id
   });
   if (error) throw new Error("保存客户失败：" + error.message);
+  await supabase.from("audit_logs").insert({organization_id:membership.organization_id,actor_user_id:user.id,action:"customer.created",table_name:"customers",details:{display_name}});
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/customers");
   redirect("/dashboard/customers");
