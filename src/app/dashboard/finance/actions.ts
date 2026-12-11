@@ -11,5 +11,6 @@ export async function createPayment(formData:FormData){
  const {data:order}=await supabase.from("orders").select("id").eq("id",orderId).eq("organization_id",m.organization_id).maybeSingle();if(!order)throw new Error("订单不存在或不属于当前组织。");
  const {error}=await supabase.from("payment_transactions").insert({organization_id:m.organization_id,order_id:orderId,transaction_type:"payment",payment_method:method,payment_method_custom:method==="custom"?customMethod:null,amount,fee_amount:fee,currency,transaction_status:status,paid_at:status==="settled"?new Date().toISOString():null,created_by:user.id});
  if(error)throw new Error("登记收款失败："+error.message);
+ await supabase.from("audit_logs").insert({organization_id:m.organization_id,actor_user_id:user.id,action:"payment.recorded",table_name:"payment_transactions",details:{order_id:orderId,amount,currency,status}});
  revalidatePath("/dashboard");revalidatePath("/dashboard/finance");redirect("/dashboard/finance");
 }
